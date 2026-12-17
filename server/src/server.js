@@ -1,0 +1,12 @@
+require("dotenv").config();
+const express=require("express"); const mongoose=require("mongoose"); const cors=require("cors"); const helmet=require("helmet"); const rateLimit=require("express-rate-limit");
+const authRoutes=require("../routes/auth"); const taskRoutes=require("../routes/tasks");
+const app=express();
+const allowed=(process.env.CLIENT_ORIGIN||"http://127.0.0.1:5500,http://localhost:5500,http://localhost:3000").split(",").map(x=>x.trim());
+app.use(helmet()); app.use(cors({origin(origin,cb){if(!origin||allowed.includes("*")||allowed.includes(origin))return cb(null,true);return cb(new Error("Origin not allowed by CORS"));}})); app.use(express.json({limit:"20kb"}));
+app.use("/api/auth",rateLimit({windowMs:15*60*1000,limit:50,standardHeaders:true,legacyHeaders:false}),authRoutes);
+app.use("/api/tasks",taskRoutes);
+app.get("/api/health",(req,res)=>res.json({status:"ok",service:"TaskFlow API"}));
+app.use((err,req,res,next)=>{console.error(err.message);res.status(err.status||500).json({message:err.status?err.message:"Server error. Please try again."});});
+const port=process.env.PORT||5000;
+mongoose.connect(process.env.MONGODB_URI).then(()=>{console.log("Connected to MongoDB");app.listen(port,()=>console.log(`TaskFlow API running on port ${port}`));}).catch(err=>{console.error("MongoDB connection failed:",err.message);process.exit(1);});
