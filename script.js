@@ -1,5 +1,7 @@
-// Set this to your deployed Render API URL before publishing (keep the trailing /api).
-const API_BASE = (window.TASKFLOW_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+const API_BASE = (window.TASKFLOW_API_URL ||
+  (window.location.hostname.endsWith("github.io")
+    ? "https://taskflow-api.onrender.com/api"
+    : "http://localhost:5000/api")).replace(/\/$/, "");
 const $ = id => document.getElementById(id); let tasks=[], activeFilter="all", authMode="login", token=localStorage.getItem("taskflow_token"), currentUser=null;
 const dialog=$("taskDialog");
 async function api(path, options={}) { const headers={"Content-Type":"application/json",...(options.headers||{})}; if(token) headers.Authorization=`Bearer ${token}`; const res=await fetch(`${API_BASE}${path}`,{...options,headers}); const data=await res.json().catch(()=>({message:"Unexpected server response"})); if(!res.ok) throw new Error(data.message||"Request failed"); return data; }
