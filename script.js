@@ -1,6 +1,6 @@
 const API_BASE = (window.TASKFLOW_API_URL ||
   (window.location.hostname.endsWith("github.io")
-    ? "https://taskflow-api.onrender.com/api"
+    ? "https://student-task-management-3f3o.onrender.com/api"
     : "http://localhost:5000/api")).replace(/\/$/, "");
 const $ = id => document.getElementById(id); let tasks=[], activeFilter="all", authMode="login", token=localStorage.getItem("taskflow_token"), currentUser=null;
 const dialog=$("taskDialog");
